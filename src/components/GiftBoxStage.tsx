@@ -29,8 +29,11 @@ export function GiftBoxStage({
   const shouldReduceMotion = useReducedMotion();
 
   const isBefore12th = () => {
-    return new Date().getDate() < 12;
-  };
+  const now = new Date();
+  const unlockDate = new Date(2026, 11, 12); // 12 Desember 2026
+
+  return now < unlockDate;
+};
 
   const triggerDodge = () => {
     onDodgeSound();
