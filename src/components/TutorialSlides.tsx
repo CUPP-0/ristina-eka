@@ -160,7 +160,7 @@ export function TutorialSlides({
   }, [activeIndex, scrollToSlide]);
 
   const handleDownloadGift = () => {
-    triggerGiftDownload(config);
+    triggerGiftDownload();
     setDownloaded(true);
     onTriggerCelebration();
     setTimeout(() => setDownloaded(false), 3000);
