@@ -2,6 +2,7 @@ import { Volume2, VolumeX } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useState } from 'react';
 import { GiftBoxStage } from './components/GiftBoxStage';
+import { GiftChallenges } from './components/GiftChallenges';
 import { PastelConfetti } from './components/PastelConfetti';
 import { TutorialSlides } from './components/TutorialSlides';
 import { GiftConfig, loadGiftConfig } from './utils/giftPayload';
@@ -14,17 +15,18 @@ import {
 } from './utils/sound';
 
 export default function App() {
+  const [challengeStarted, setChallengeStarted] = useState(false);
   const [giftOpened, setGiftOpened] = useState(false);
   const [muted, setMuted] = useState(false);
   const [confettiKey, setConfettiKey] = useState(0);
   const [confettiIntensity, setConfettiIntensity] = useState<'normal' | 'celebration'>('normal');
   const [config] = useState<GiftConfig>(() => loadGiftConfig());
 
-  const handleOpenGift = useCallback(() => {
+  const handleStartChallenges = useCallback(() => {
     playGiftOpenSound(muted);
     setConfettiIntensity('normal');
     setConfettiKey((k) => k + 1);
-    setGiftOpened(true);
+    setChallengeStarted(true);
   }, [muted]);
 
   const handleDodgeSound = useCallback(() => {
@@ -34,6 +36,7 @@ export default function App() {
   const handleBackToGift = useCallback(() => {
     playStepPopSound(muted);
     setGiftOpened(false);
+    setChallengeStarted(false);
   }, [muted]);
 
   const handleTriggerCelebration = useCallback(() => {
@@ -55,7 +58,7 @@ export default function App() {
       <PastelConfetti burstKey={confettiKey} intensity={confettiIntensity} />
 
       <AnimatePresence mode="wait">
-        {!giftOpened ? (
+        {!challengeStarted ? (
           <motion.div
             key="gift-stage"
             initial={{ opacity: 0 }}
@@ -65,8 +68,26 @@ export default function App() {
           >
             <GiftBoxStage
               recipientName={config.recipientName}
-              onOpenGift={handleOpenGift}
+              onOpenGift={handleStartChallenges}
               onDodgeSound={handleDodgeSound}
+            />
+          </motion.div>
+        ) : !giftOpened ? (
+          <motion.div
+            key="challenge-stage"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <GiftChallenges
+              onComplete={() => {
+                playGiftOpenSound(muted);
+                setGiftOpened(true);
+                setConfettiIntensity('normal');
+                setConfettiKey((k) => k + 1);
+              }}
+              onInteractSound={handleInteractSound}
             />
           </motion.div>
         ) : (
@@ -88,7 +109,6 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Quiet Bottom-Left Audio Toggle */}
       <button
         type="button"
         onClick={() => setMuted((m) => !m)}
