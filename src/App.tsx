@@ -8,6 +8,7 @@ import { TutorialSlides } from './components/TutorialSlides';
 import { GiftConfig, loadGiftConfig } from './utils/giftPayload';
 import {
   playCelebrationFanfare,
+  playGiftOpenSound,
   playKeyClickSound,
   playStepPopSound,
 } from './utils/sound';
@@ -16,6 +17,7 @@ export default function App() {
   const [challengeStarted, setChallengeStarted] = useState(false);
   const [showJumpscare, setShowJumpscare] = useState(false);
   const jumpscareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const jumpscareAudio = useRef<HTMLAudioElement | null>(null);
   const [giftOpened, setGiftOpened] = useState(false);
   const [muted, setMuted] = useState(false);
   const [confettiKey, setConfettiKey] = useState(0);
@@ -25,16 +27,24 @@ export default function App() {
   const handleStartChallenges = useCallback(() => {
     setShowJumpscare(true);
     if (!muted) {
-      const scareAudio = new Audio('/sounds/jumpscare.mp3');
-      scareAudio.volume = 1;
-      scareAudio.play().catch(() => {});
+      // Reuse one audio element so the browser can preload and reliably start the effect.
+      if (!jumpscareAudio.current) {
+        jumpscareAudio.current = new Audio('/sounds/jumpscare.mp3');
+        jumpscareAudio.current.preload = 'auto';
+      }
+      jumpscareAudio.current.pause();
+      jumpscareAudio.current.currentTime = 0;
+      jumpscareAudio.current.volume = 1;
+      void jumpscareAudio.current.play().catch((error) => {
+        console.warn('Audio jumpscare gagal diputar:', error);
+      });
     }
     jumpscareTimer.current = setTimeout(() => {
       setShowJumpscare(false);
       setConfettiIntensity('normal');
       setConfettiKey((k) => k + 1);
       setChallengeStarted(true);
-    }, 850);
+    }, 3000);
   }, [muted]);
 
   useEffect(() => () => {
