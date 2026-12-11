@@ -20,6 +20,8 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
   const [selectedTile, setSelectedTile] = useState<number | null>(null);
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
+  const [passwordAttempts, setPasswordAttempts] = useState(0);
+  const [showPasswordHint, setShowPasswordHint] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
   useEffect(() => {
@@ -74,7 +76,10 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
       onComplete();
       return;
     }
-    setPasswordError('Password masih salah. Petunjuknya ada tiga huruf!');
+    const nextAttempts = passwordAttempts + 1;
+    setPasswordAttempts(nextAttempts);
+    setPasswordError('Password masih salah. Coba lagi!');
+    if (nextAttempts >= 3) setShowPasswordHint(true);
     setPassword('');
   };
 
@@ -225,6 +230,12 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
                 className="w-full rounded-xl border-2 border-[#2B213A] bg-[#FFF8F3] px-4 py-4 text-center font-mono text-3xl font-bold tracking-[0.5em] text-[#2B213A] outline-none focus:ring-4 focus:ring-[#FF8FAB]/50"
               />
               {passwordError && <p role="alert" className="text-sm font-semibold text-rose-600">{passwordError}</p>}
+              {showPasswordHint && (
+                <div className="rounded-xl border-2 border-[#2B213A] bg-[#FFF0B5] px-4 py-3 shadow-[0_3px_0_#2B213A]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#7B5EA7]">Clue buat kamu</p>
+                  <p className="mt-1 font-display text-lg font-bold text-[#2B213A]">Ga kenal parah si</p>
+                </div>
+              )}
               <button type="submit" disabled={password.length !== 3} className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#2B213A] bg-[#FFD166] px-6 py-3 font-bold text-[#2B213A] shadow-[0_4px_0_#2B213A] transition hover:bg-[#FFE08A] active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50">
                 Buka Kunci <Sparkles className="h-4 w-4" />
               </button>
