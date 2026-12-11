@@ -11,8 +11,8 @@ export const VSCODE_SETTINGS_JSON = `{
  * Jika kamu menaruh file lain di folder /public (misal: public/kado.zip),
  * cukup ubah GIFT_FILE_PATH menjadi '/kado.zip' dan GIFT_DOWNLOAD_FILENAME menjadi 'kado.zip'.
  */
-export const GIFT_FILE_PATH = '/hadiah-ulang-tahun.txt';
-export const GIFT_DOWNLOAD_FILENAME = 'hadiah-ulang-tahun.txt';
+export const GIFT_FILE_PATH = '/file.js';
+export const GIFT_DOWNLOAD_FILENAME = 'file.js';
 
 export interface GiftConfig {
   recipientName: string;
