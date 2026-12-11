@@ -8,8 +8,6 @@ import { TutorialSlides } from './components/TutorialSlides';
 import { GiftConfig, loadGiftConfig } from './utils/giftPayload';
 import {
   playCelebrationFanfare,
-  playDodgeSound,
-  playGiftOpenSound,
   playKeyClickSound,
   playStepPopSound,
 } from './utils/sound';
@@ -26,16 +24,18 @@ export default function App() {
 
   const handleStartChallenges = useCallback(() => {
     setShowJumpscare(true);
-    const scareAudio = new Audio('/sounds/jumpscare.mp3');
-    scareAudio.volume = 1;
-    scareAudio.play().catch(() => {});
+    if (!muted) {
+      const scareAudio = new Audio('/sounds/jumpscare.mp3');
+      scareAudio.volume = 1;
+      scareAudio.play().catch(() => {});
+    }
     jumpscareTimer.current = setTimeout(() => {
       setShowJumpscare(false);
       setConfettiIntensity('normal');
       setConfettiKey((k) => k + 1);
       setChallengeStarted(true);
     }, 850);
-  }, []);
+  }, [muted]);
 
   useEffect(() => () => {
     if (jumpscareTimer.current) clearTimeout(jumpscareTimer.current);
