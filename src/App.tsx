@@ -24,21 +24,31 @@ export default function App() {
   const [confettiIntensity, setConfettiIntensity] = useState<'normal' | 'celebration'>('normal');
   const [config] = useState<GiftConfig>(() => loadGiftConfig());
 
+  // Load the scare sound before the gift is opened, so playback doesn't wait for a network request.
+  useEffect(() => {
+    const audio = new Audio('/sounds/jumpscare.mp3');
+    audio.preload = 'auto';
+    audio.load();
+    jumpscareAudio.current = audio;
+
+    return () => {
+      audio.pause();
+      jumpscareAudio.current = null;
+    };
+  }, []);
+
   const handleStartChallenges = useCallback(() => {
-    setShowJumpscare(true);
-    if (!muted) {
-      // Reuse one audio element so the browser can preload and reliably start the effect.
-      if (!jumpscareAudio.current) {
-        jumpscareAudio.current = new Audio('/sounds/jumpscare.mp3');
-        jumpscareAudio.current.preload = 'auto';
-      }
-      jumpscareAudio.current.pause();
-      jumpscareAudio.current.currentTime = 0;
-      jumpscareAudio.current.volume = 1;
-      void jumpscareAudio.current.play().catch((error) => {
+    if (!muted && jumpscareAudio.current) {
+      // Start audio directly in the click gesture, at the same moment the image is shown.
+      const audio = jumpscareAudio.current;
+      audio.pause();
+      audio.currentTime = 0;
+      audio.volume = 1;
+      void audio.play().catch((error) => {
         console.warn('Audio jumpscare gagal diputar:', error);
       });
     }
+    setShowJumpscare(true);
     jumpscareTimer.current = setTimeout(() => {
       setShowJumpscare(false);
       setConfettiIntensity('normal');
