@@ -26,7 +26,7 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
 
   useEffect(() => {
     if (!showBook) return;
-    const timer = window.setTimeout(() => setShowBook(false), 300);
+    const timer = window.setTimeout(() => setShowBook(false), 100);
     return () => window.clearTimeout(timer);
   }, [showBook]);
 
