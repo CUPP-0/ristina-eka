@@ -7,12 +7,13 @@ interface GiftChallengesProps {
   onInteractSound: () => void;
 }
 
-const SHUFFLED_TILES = [2, 5, 1, 4, 0, 3];
+const SHUFFLED_TILES = [7, 2, 5, 0, 8, 3, 6, 1, 4];
 
 export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesProps) {
   const [stage, setStage] = useState(0);
   const [secretNumber] = useState(() => String(Math.floor(1000 + Math.random() * 9000)));
   const [showBook, setShowBook] = useState(true);
+  const [reopenUses, setReopenUses] = useState(0);
   const [numberInput, setNumberInput] = useState('');
   const [numberError, setNumberError] = useState('');
   const [tiles, setTiles] = useState(SHUFFLED_TILES);
@@ -22,9 +23,17 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setShowBook(false), 500);
+    if (!showBook) return;
+    const timer = window.setTimeout(() => setShowBook(false), 300);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [showBook]);
+
+  const reopenBook = () => {
+    if (reopenUses >= 3 || showBook) return;
+    onInteractSound();
+    setReopenUses((count) => count + 1);
+    setShowBook(true);
+  };
 
   const submitNumber = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -94,7 +103,7 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
             </div>
             <h1 className="font-display mt-4 text-3xl font-bold text-[#2B213A] sm:text-4xl">Ingat Angkanya!</h1>
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#5C4E70] sm:text-base">
-              Sebuah buku akan terbuka sebentar. Hafalkan 4 angka di dalamnya, lalu masukkan kembali.
+              Buku terbuka hanya 0,3 detik. Hafalkan 4 angka di dalamnya! Kamu punya 3 kesempatan untuk membuka buku ulang.
             </p>
 
             <div className="relative mx-auto mt-7 flex h-36 w-full max-w-sm items-center justify-center">
@@ -113,6 +122,13 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
                   <span className="font-display text-lg font-bold text-[#7B5EA7]">Buku sudah tertutup!</span>
                 </div>
               )}
+            </div>
+
+            <div className="mx-auto mt-4 flex w-full max-w-sm flex-col gap-2">
+              <button type="button" onClick={reopenBook} disabled={showBook || reopenUses >= 3} className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#2B213A] bg-[#D8F3DC] px-5 py-2.5 text-sm font-bold text-[#2B213A] shadow-[0_3px_0_#2B213A] transition hover:bg-[#C4EBD0] active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50">
+                <RefreshCw className="h-4 w-4" /> {showBook ? 'Buku sedang terbuka...' : `Buka buku lagi (${3 - reopenUses} kesempatan)`}
+              </button>
+              <p className="text-xs font-semibold text-[#7B5EA7]">Kesempatan buka ulang tersisa: {3 - reopenUses}/3</p>
             </div>
 
             <form onSubmit={submitNumber} className="mx-auto mt-5 flex w-full max-w-sm flex-col gap-3">
@@ -142,7 +158,7 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
             </div>
             <h1 className="font-display mt-4 text-3xl font-bold text-[#2B213A] sm:text-4xl">Susun Potongan Puzzle!</h1>
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#5C4E70] sm:text-base">
-              Geser atau ketuk dua kotak untuk menukar posisinya sampai membentuk gambar gembok.
+              Susun 9 kotak dengan menggeser atau mengetuk dua kotak untuk menukar posisinya hingga membentuk gambar gembok.
             </p>
 
             <div className="mx-auto mt-7 grid w-full max-w-[330px] grid-cols-3 gap-2 rounded-2xl border-2 border-[#2B213A] bg-[#FFF0B5] p-2">
@@ -164,11 +180,11 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
                   className={`aspect-square overflow-hidden rounded-lg border-2 bg-[#FFD6E4] transition ${selectedTile === index ? 'border-[#7B5EA7] ring-4 ring-[#CDB4DB]' : 'border-[#2B213A]'} ${draggedIndex === index ? 'opacity-40' : ''}`}
                 >
                   <svg viewBox={`${(tile % 3) * 60} ${Math.floor(tile / 3) * 60} 60 60`} className="h-full w-full" aria-hidden="true">
-                    <path d="M60 75V57C60 25 120 25 120 57V75" fill="none" stroke="#2B213A" strokeWidth="13" strokeLinecap="round" />
-                    <rect x="42" y="72" width="96" height="88" rx="13" fill="#FFD166" stroke="#2B213A" strokeWidth="7" />
-                    <circle cx="90" cy="108" r="9" fill="#2B213A" />
-                    <path d="M90 114V132" stroke="#2B213A" strokeWidth="8" strokeLinecap="round" />
-                    <path d="M49 81H131" stroke="#FFF0B5" strokeWidth="5" strokeLinecap="round" />
+                    <path d="M60 82V58C60 24 120 24 120 58V82" fill="none" stroke="#2B213A" strokeWidth="13" strokeLinecap="round" />
+                    <rect x="38" y="75" width="104" height="90" rx="14" fill="#FFD166" stroke="#2B213A" strokeWidth="7" />
+                    <circle cx="90" cy="111" r="9" fill="#2B213A" />
+                    <path d="M90 118V137" stroke="#2B213A" strokeWidth="8" strokeLinecap="round" />
+                    <path d="M47 84H133" stroke="#FFF0B5" strokeWidth="5" strokeLinecap="round" />
                   </svg>
                 </button>
               ))}
@@ -182,7 +198,7 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
                   Puzzle Selesai <Check className="h-4 w-4" />
                 </button>
               ) : (
-                <p className="text-sm font-semibold text-[#5C4E70]">Susun keenam potongan hingga gambar gembok utuh.</p>
+                <p className="text-sm font-semibold text-[#5C4E70]">Susun kesembilan kotak hingga gambar gembok utuh.</p>
               )}
             </div>
           </>
