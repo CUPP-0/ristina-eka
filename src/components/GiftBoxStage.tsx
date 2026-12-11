@@ -30,7 +30,7 @@ export function GiftBoxStage({
 
   const isBefore12th = () => {
   const now = new Date();
-  const unlockDate = new Date(2026, 11, 12, 0, 0, 0, 0); // 12 Desember 2026
+  const unlockDate = new Date(2026, 10, 12, 0, 0, 0, 0); // 12 Desember 2026
 
   return now < unlockDate;
 };
