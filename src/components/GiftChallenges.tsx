@@ -1,6 +1,6 @@
 import { BookOpen, Check, LockKeyhole, RefreshCw, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 interface GiftChallengesProps {
   onComplete: () => void;
@@ -26,7 +26,7 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
     return () => window.clearTimeout(timer);
   }, []);
 
-  const submitNumber = (event: React.FormEvent<HTMLFormElement>) => {
+  const submitNumber = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onInteractSound();
     if (numberInput === secretNumber) {
@@ -57,7 +57,7 @@ export function GiftChallenges({ onComplete, onInteractSound }: GiftChallengesPr
     swapTiles(selectedTile, index);
   };
 
-  const submitPassword = (event: React.FormEvent<HTMLFormElement>) => {
+  const submitPassword = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onInteractSound();
     if (password.trim().toUpperCase() === 'CUP') {
