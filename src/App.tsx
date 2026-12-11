@@ -1,6 +1,6 @@
 import { Volume2, VolumeX } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { GiftBoxStage } from './components/GiftBoxStage';
 import { GiftChallenges } from './components/GiftChallenges';
 import { PastelConfetti } from './components/PastelConfetti';
@@ -16,6 +16,8 @@ import {
 
 export default function App() {
   const [challengeStarted, setChallengeStarted] = useState(false);
+  const [showJumpscare, setShowJumpscare] = useState(false);
+  const jumpscareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [giftOpened, setGiftOpened] = useState(false);
   const [muted, setMuted] = useState(false);
   const [confettiKey, setConfettiKey] = useState(0);
@@ -23,14 +25,27 @@ export default function App() {
   const [config] = useState<GiftConfig>(() => loadGiftConfig());
 
   const handleStartChallenges = useCallback(() => {
-    playGiftOpenSound(muted);
-    setConfettiIntensity('normal');
-    setConfettiKey((k) => k + 1);
-    setChallengeStarted(true);
-  }, [muted]);
+    setShowJumpscare(true);
+    const scareAudio = new Audio('/sounds/jumpscare.mp3');
+    scareAudio.volume = 1;
+    scareAudio.play().catch(() => {});
+    jumpscareTimer.current = setTimeout(() => {
+      setShowJumpscare(false);
+      setConfettiIntensity('normal');
+      setConfettiKey((k) => k + 1);
+      setChallengeStarted(true);
+    }, 850);
+  }, []);
+
+  useEffect(() => () => {
+    if (jumpscareTimer.current) clearTimeout(jumpscareTimer.current);
+  }, []);
 
   const handleDodgeSound = useCallback(() => {
-    playDodgeSound(muted);
+    if (muted) return;
+    const audio = new Audio('/sounds/eh-gak-kena.mp3');
+    audio.volume = 0.9;
+    audio.play().catch(() => {});
   }, [muted]);
 
   const handleBackToGift = useCallback(() => {
@@ -58,7 +73,18 @@ export default function App() {
       <PastelConfetti burstKey={confettiKey} intensity={confettiIntensity} />
 
       <AnimatePresence mode="wait">
-        {!challengeStarted ? (
+        {showJumpscare ? (
+          <motion.div
+            key="jumpscare"
+            initial={{ opacity: 0, scale: 1.18 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.045, ease: 'linear' }}
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black"
+          >
+            <img src="/images/hantu.png" alt="Kejutan" className="h-full w-full object-cover" />
+          </motion.div>
+        ) : !challengeStarted ? (
           <motion.div
             key="gift-stage"
             initial={{ opacity: 0 }}
